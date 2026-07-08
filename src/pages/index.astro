@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const featured = posts[0];
+const recentPosts = posts.slice(1);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+---
+
+<BaseLayout title="无声处 | 个人日志" description="一个记录生活、阅读、技术和长期思考的个人博客。">
+  <section class="hero">
+    <div class="hero__copy">
+      <p class="eyebrow">Personal Journal</p>
+      <h1>把日常写得清楚，把想法放得长久。</h1>
+      <p class="lede">
+        这里收集日志、读书笔记、技术折腾和一些还没有完全成型的念头。
+      </p>
+      <div class="hero__actions">
+        <a class="button" href="#posts">阅读文章</a>
+        <a class="text-link" href="/about/">关于我</a>
+      </div>
+    </div>
+    <div class="hero__image" aria-hidden="true">
+      <img src="/images/hero-writing.png" alt="" />
+    </div>
+  </section>
+
+  <section class="section intro" aria-label="站点简介">
+    <p>
+      这是一个轻量、安静、以文字为中心的个人空间。你以后只需要在
+      <code>src/content/posts</code> 里新增 Markdown 文件，就能发布新帖子。
+    </p>
+  </section>
+
+  {featured && (
+    <section class="section featured" aria-labelledby="featured-title">
+      <div>
+        <p class="eyebrow">Latest</p>
+        <h2 id="featured-title">{featured.data.title}</h2>
+        <p>{featured.data.description}</p>
+      </div>
+      <a class="button button--dark" href={`/posts/${featured.id}/`}>打开最新文章</a>
+    </section>
+  )}
+
+  <section class="section" id="posts" aria-labelledby="posts-title">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">Notes</p>
+        <h2 id="posts-title">最新帖子</h2>
+      </div>
+      <a class="text-link" href="/rss.xml">RSS</a>
+    </div>
+    <div class="post-grid">
+      {recentPosts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+
+  <section class="section tags" aria-labelledby="tags-title">
+    <p class="eyebrow">Topics</p>
+    <h2 id="tags-title">标签</h2>
+    <div class="tag-list">
+      {tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
+    </div>
+  </section>
+</BaseLayout>
